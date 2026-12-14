@@ -143,7 +143,7 @@ function gate(msg) {
   $('#app').innerHTML = '<div class="gate"><h2>🎁 Quà tặng ôn từ mới</h2><p>Tiếng Anh 8 Global Success · Unit 1-6<br>Trung tâm Ngoại ngữ POLO</p><p style="margin-top:14px"><b>Nhập mã học sinh</b> cô gửi để vào học</p>'
     + '<input id="ma" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MÃ SỐ"><div style="margin-top:16px"><button class="btn" id="go">Vào học</button></div><div class="fb bad" id="gfb">' + (msg || '') + '</div></div>';
   const inp = $('#ma'), go = async () => {
-    const ma = inp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!ma) return;
+    let ma = inp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^[0-9]+$/.test(ma)) ma = 'POLO' + ma; if (!ma) return;
     $('#gfb').className = 'fb'; $('#gfb').textContent = 'Đang kiểm tra mã...'; $('#go').disabled = true;
     try { const r = await check(ma); if (r.ok) { ME = {ma: r.ma, ten: r.ten}; LS.set('g8me', ME); start(); } else { $('#gfb').className = 'fb bad'; $('#gfb').textContent = r.ly === 'khoa' ? 'Mã này đang tạm khoá. Con nhắn cô nhé.' : 'Mã chưa đúng, con kiểm tra lại nhé.'; } }
     catch (e) { $('#gfb').className = 'fb bad'; $('#gfb').textContent = 'Chưa kết nối được. Con kiểm tra mạng rồi thử lại nhé.'; }
