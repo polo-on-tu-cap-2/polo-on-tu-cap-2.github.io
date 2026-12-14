@@ -59,7 +59,8 @@ input.ans.ok{border-color:var(--ok)}input.ans.bad{border-color:var(--bad)}
 .who{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800}.who button{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:999px;padding:4px 12px;font:700 13px Nunito;cursor:pointer}
 .gate{background:#fff;border-radius:24px;padding:30px 24px;max-width:520px;margin:30px auto;text-align:center;box-shadow:0 2px 0 #d9dcea}
 .gate h2{font:600 30px Fredoka;margin:0 0 6px}.gate p{margin:6px 0 0;font-size:16px}
-.gate input{font:600 30px Fredoka;letter-spacing:6px;text-transform:uppercase;text-align:center;width:min(320px,100%);padding:10px;border:3px solid var(--soft);border-radius:14px;margin-top:18px;color:var(--navy)}
+.gate input{font:600 30px Fredoka;letter-spacing:6px;text-transform:uppercase;text-align:center;width:min(320px,100%);padding:10px;border:3px solid var(--soft);border-radius:14px;margin:18px auto 0;display:block;color:var(--navy)}
+.gate input::placeholder{font-size:19px;letter-spacing:2px}
 .sent{font-size:15px;color:#6a7096;margin-top:10px}
 .done{font:600 34px Fredoka;margin:10px 0}
 @media(max-width:640px){.bar{gap:6px}.bar .btn{font-size:14px;padding:8px 12px}.count{font-size:16px}header{padding:14px 16px}header h1{font-size:22px}.seg button{font-size:14px;padding:6px 10px}nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 0}nav button{font-size:14px;padding:8px 6px;border-radius:10px}main{padding:14px 16px 30px}.flip{height:380px}.q{padding:18px}.q .big{font-size:30px!important}.opts{grid-template-columns:1fr}.front .big{font-size:40px}}
@@ -134,25 +135,27 @@ async function sendQ(beacon) {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush('Làm dở.', true); else if (SES) SES.t0 = Date.now(); });
 window.addEventListener('online', () => sendQ());
-function check(ma) { return new Promise((res, rej) => { const cb = 'cb' + Date.now(), sc = document.createElement('script'); const to = setTimeout(() => { delete window[cb]; sc.remove(); rej('timeout'); }, 15000);
+function check(ma, sdt) { return new Promise((res, rej) => { const cb = 'cb' + Date.now(), sc = document.createElement('script'); const to = setTimeout(() => { delete window[cb]; sc.remove(); rej('timeout'); }, 15000);
   window[cb] = d => { clearTimeout(to); delete window[cb]; sc.remove(); res(d); }; sc.onerror = () => { clearTimeout(to); delete window[cb]; sc.remove(); rej('net'); };
-  sc.src = API + '?action=check&ma=' + encodeURIComponent(ma) + '&callback=' + cb; document.body.appendChild(sc); }); }
+  sc.src = API + '?action=check&ma=' + encodeURIComponent(ma) + '&sdt=' + encodeURIComponent(sdt || '') + '&callback=' + cb; document.body.appendChild(sc); }); }
 function showWho() { $('#who').innerHTML = ME ? '👋 ' + esc(ME.ten) + ' <button id="out">Đổi mã</button>' : ''; if (ME) $('#out').onclick = () => { flush('Làm dở.'); ME = null; LS.set('g8me', null); gate(); }; }
 function gate(msg) {
   SES = null; showWho(); document.querySelector('#modes').style.display = 'none'; document.querySelector('#units').style.display = 'none';
-  $('#app').innerHTML = '<div class="gate"><h2>🎁 Quà tặng ôn từ mới</h2><p>Tiếng Anh 8 Global Success · Unit 1-6<br>Trung tâm Ngoại ngữ POLO</p><p style="margin-top:14px"><b>Nhập mã học sinh</b> cô gửi để vào học</p>'
-    + '<input id="ma" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MÃ SỐ"><div style="margin-top:16px"><button class="btn" id="go">Vào học</button></div><div class="fb bad" id="gfb">' + (msg || '') + '</div></div>';
-  const inp = $('#ma'), go = async () => {
+  $('#app').innerHTML = '<div class="gate"><h2>🎁 Quà tặng ôn từ mới</h2><p>Tiếng Anh 8 Global Success · Unit 1-6<br>Trung tâm Ngoại ngữ POLO</p><p style="margin-top:14px"><b>Nhập mã học sinh</b> cô gửi và <b>4 số cuối điện thoại bố hoặc mẹ</b></p>'
+    + '<input id="ma" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MÃ SỐ">'
+    + '<input id="sdt" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="4 SỐ CUỐI ĐT" style="margin-top:10px"><div style="margin-top:16px"><button class="btn" id="go">Vào học</button></div><div class="fb bad" id="gfb">' + (msg || '') + '</div></div>';
+  const inp = $('#ma'), inp2 = $('#sdt'), go = async () => {
     let ma = inp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^[0-9]+$/.test(ma)) ma = 'POLO' + ma; if (!ma) return;
+    const sdt = inp2.value.replace(/[^0-9]/g, '');
     $('#gfb').className = 'fb'; $('#gfb').textContent = 'Đang kiểm tra mã...'; $('#go').disabled = true;
-    try { const r = await check(ma); if (r.ok) { ME = {ma: r.ma, ten: r.ten}; LS.set('g8me', ME); start(); } else { $('#gfb').className = 'fb bad'; $('#gfb').textContent = r.ly === 'khoa' ? 'Mã này đang tạm khoá. Con nhắn cô nhé.' : 'Mã chưa đúng, con kiểm tra lại nhé.'; } }
+    try { const r = await check(ma, sdt); if (r.ok) { ME = {ma: r.ma, ten: r.ten, sdt: sdt}; LS.set('g8me', ME); start(); } else { $('#gfb').className = 'fb bad'; $('#gfb').textContent = r.ly === 'khoa' ? 'Mã này đang tạm khoá. Con nhắn cô nhé.' : 'Mã số hoặc 4 số cuối điện thoại chưa đúng, con kiểm tra lại nhé.'; } }
     catch (e) { $('#gfb').className = 'fb bad'; $('#gfb').textContent = 'Chưa kết nối được. Con kiểm tra mạng rồi thử lại nhé.'; }
     $('#go').disabled = false;
   };
-  $('#go').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; inp.focus();
+  $('#go').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') inp2.focus(); }; inp2.onkeydown = e => { if (e.key === 'Enter') go(); }; inp.focus();
 }
 function start() { document.querySelector('#modes').style.display = ''; document.querySelector('#units').style.display = ''; showWho(); render(); sendQ();
-  if (API) check(ME.ma).then(r => { if (!r.ok) { ME = null; LS.set('g8me', null); gate(r.ly === 'khoa' ? 'Mã này đang tạm khoá. Con nhắn cô nhé.' : ''); } else if (r.ten !== ME.ten) { ME.ten = r.ten; LS.set('g8me', ME); showWho(); } }).catch(() => {}); }
+  if (API) check(ME.ma, ME.sdt).then(r => { if (!r.ok) { ME = null; LS.set('g8me', null); gate(r.ly === 'khoa' ? 'Mã này đang tạm khoá. Con nhắn cô nhé.' : ''); } else if (r.ten !== ME.ten) { ME.ten = r.ten; LS.set('g8me', ME); showWho(); } }).catch(() => {}); }
 function render() { if (SES) flush('Làm dở.'); stopAll = true; AU.pause(); setTimeout(() => { stopAll = false; newSes(); ({learn, flash, listen, mean, fill, spell})[mode](); }, 30); }
 
 function learn() {
