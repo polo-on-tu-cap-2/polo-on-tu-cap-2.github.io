@@ -88,7 +88,7 @@ const list = () => DATA.filter(d => unit === 0 || d.u === unit);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tag = d => d.t ? '(' + d.t + ')' : '';
-let cur = null, stopAll = false;
+let cur = null, stopAll = false, RUN = 0;
 const hl = s => esc(s).replace(/\[([^\]]+)\]/, '<b>$1</b>');
 const blank = s => esc(s).replace(/\[([^\]]+)\]/, '<span class="blank">&nbsp;?&nbsp;</span>');
 const plain = s => s.replace(/[\[\]]/g, '');
@@ -158,10 +158,10 @@ function gate(msg) {
 }
 function start() { if (ME && !laLop(ME.lop)) { gate(sauLop(ME)); return; } document.querySelector('#modes').style.display = ''; document.querySelector('#units').style.display = ''; showWho(); render(); sendQ();
   if (API) check(ME.ma, ME.sdt).then(r => { if (r.ly === 'lop') { ME.lop = r.lop; ME.ten = r.ten || ME.ten; LS.set('g8me', ME); gate(sauLop(r)); } else if (!r.ok) { ME = null; LS.set('g8me', null); gate(r.ly === 'khoa' ? 'Mã này đang tạm khoá. Con nhắn cô nhé.' : ''); } else if (r.ten !== ME.ten || (r.lop || '') !== (ME.lop || '')) { ME.ten = r.ten; ME.lop = r.lop || ''; LS.set('g8me', ME); showWho(); } }).catch(() => {}); }
-function render() { if (SES) flush('Làm dở.'); stopAll = true; AU.pause(); setTimeout(() => { stopAll = false; newSes(); ({learn, flash, listen, mean, fill, spell})[mode](); }, 30); }
+function render() { if (SES) flush('Làm dở.'); stopAll = true; RUN++; AU.pause(); setTimeout(() => { stopAll = false; newSes(); ({learn, flash, listen, mean, fill, spell})[mode](); }, 30); }
 
 function learn() {
-  const L = list();
+  const L = list(), my = RUN;
   $('#app').innerHTML = '<div class="tip">Bấm vào từng thẻ để nghe. Bấm <b>Nghe đọc theo cả bài</b>: mỗi từ đọc 2 lần rồi đọc câu ví dụ, con đọc theo sau mỗi lần.</div>'
    + '<div class="bar"><button class="btn" id="all">▶ Nghe đọc theo cả bài</button><button class="btn ghost" id="stop">■ Dừng</button><span class="count">' + L.length + ' từ</span></div>'
    + '<div class="grid">' + L.map((d, i) => '<div class="card" data-i="' + i + '"><div class="no">' + (i + 1) + '</div><div><div class="w">' + esc(d.w) + ' <span class="t">' + tag(d) + '</span></div><div class="ipa">' + esc(d.ipa) + '</div><div class="vn">' + esc(d.vn) + '</div><div class="ex">' + hl(d.s) + '<div class="exvn">' + esc(d.svn) + '</div><button class="spk2">🔊 Nghe câu</button></div></div><button class="spk">🔊</button></div>').join('') + '</div>';
@@ -170,10 +170,10 @@ function learn() {
   $('#stop').onclick = () => { stopAll = true; AU.pause(); cards.forEach(c => c.classList.remove('playing')); };
   $('#all').onclick = async () => {
     stopAll = false;
-    for (let i = 0; i < L.length && !stopAll; i++) {
+    for (let i = 0; i < L.length && !stopAll && my === RUN; i++) {
       cards.forEach(c => c.classList.remove('playing')); cards[i].classList.add('playing'); cards[i].scrollIntoView({block: 'center', behavior: 'smooth'}); seen(L[i]);
-      for (let k = 0; k < 2 && !stopAll; k++) { await play(L[i]); await wait(2200); }
-      if (!stopAll) { await playS(L[i]); await wait(3800); }
+      for (let k = 0; k < 2 && !stopAll && my === RUN; k++) { await play(L[i]); await wait(2200); }
+      if (!stopAll && my === RUN) { await playS(L[i]); await wait(3800); }
     }
     cards.forEach(c => c.classList.remove('playing'));
   };
@@ -202,6 +202,7 @@ function flash() {
 }
 
 function quiz(kind) {
+  const my = RUN;
   const L = shuffle(list()).slice(0, 20); let i = 0, score = 0;
   const ask = () => {
     if (i >= L.length) return finish();
@@ -223,7 +224,7 @@ function quiz(kind) {
       if (right) { score++; $('#fb').className = 'fb ok'; $('#fb').textContent = 'Đúng rồi! ' + d.w + ' = ' + d.vn; }
       else { b.classList.add('bad'); $('#fb').className = 'fb bad'; $('#fb').textContent = 'Chưa đúng. ' + d.w + ' nghĩa là: ' + d.vn; }
       if (kind === 'fill') { $('#app').querySelector('.big').innerHTML = hl(d.s); await playS(d); } else await play(d);
-      await wait(right ? 700 : 1800); i++; if (!stopAll) ask();
+      await wait(right ? 700 : 1800); i++; if (!stopAll && my === RUN) ask();
     });
   };
   const finish = () => {
@@ -238,6 +239,7 @@ function mean() { quiz('mean'); }
 function fill() { quiz('fill'); }
 
 function spell() {
+  const my = RUN;
   const L = shuffle(list()).slice(0, 20); let i = 0, score = 0, tries = 0, hint = 0;
   const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[’]/g, "'");
   const ask = () => {
@@ -255,7 +257,7 @@ function spell() {
     const inp = $('#in'); inp.focus(); play(d);
     $('#sp').onclick = () => play(d);
     $('#ht').onclick = () => { hint = Math.min(hint + 1, d.w.length); $('#fb').className = 'fb'; $('#fb').textContent = 'Gợi ý: ' + d.w.slice(0, hint) + d.w.slice(hint).replace(/[A-Za-z]/g, '_ '); inp.focus(); };
-    const next = async ok => { mark(d, ok); await play(d); await wait(1200); i++; if (!stopAll) ask(); };
+    const next = async ok => { mark(d, ok); await play(d); await wait(1200); i++; if (!stopAll && my === RUN) ask(); };
     $('#sk').onclick = () => { $('#fb').className = 'fb bad'; $('#fb').textContent = 'Đáp án: ' + d.w; next(false); };
     const check = () => {
       if (norm(inp.value) === norm(d.w)) { const ok1 = tries === 0 && hint === 0; if (ok1) score++; inp.className = 'ans ok'; $('#fb').className = 'fb ok'; $('#fb').textContent = 'Đúng rồi! ' + d.w; next(ok1); }
