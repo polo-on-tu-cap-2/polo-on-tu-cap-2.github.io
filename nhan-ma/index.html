@@ -40,10 +40,9 @@ footer{text-align:center;font-size:14px;opacity:.7;padding:0 20px 30px}
 </style></head><body>
 <header><h1>🎁 Nhận mã <span>ôn từ mới</span><br>Tiếng Anh lớp 6, 7, 8, 9</h1><p>Global Success · Unit 1-6 · Miễn phí · Trung tâm Ngoại ngữ POLO</p></header>
 <main><div class="box" id="box">
-<p class="lead">Bố mẹ điền giúp con 4 ô dưới đây, chừng 1 phút. Điền xong là có mã vào học ngay.</p>
+<p class="lead">Bố mẹ chỉ cần ghi tên con, chọn lớp và số điện thoại. Chừng 1 phút. Điền xong là có mã vào học ngay.</p>
 <label for="ten">Họ tên con</label><input id="ten" autocomplete="off" placeholder="Ví dụ: Nguyễn Minh Anh">
 <label>Con đang học lớp mấy?</label><div class="lops" id="lops"><button data-l="6">6</button><button data-l="7">7</button><button data-l="8">8</button><button data-l="9">9</button></div>
-<label for="truong">Trường của con</label><input id="truong" autocomplete="off" placeholder="Ví dụ: THCS Lê Quý Đôn">
 <label for="sdt">Số điện thoại bố hoặc mẹ</label><input id="sdt" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Ví dụ: 0912 345 678">
 <label for="can">Con cần thầy cô hỗ trợ thêm gì không? <small>(không bắt buộc)</small></label><textarea id="can" placeholder="Ví dụ: con hay quên từ, ngữ pháp chưa chắc, cần ôn thi học kì..."></textarea>
 <button class="send" id="send">Nhận mã cho con</button>
@@ -58,7 +57,7 @@ let lop = '';
 document.querySelectorAll('#lops button').forEach(b => b.onclick = () => { lop = b.dataset.l; document.querySelectorAll('#lops button').forEach(x => x.classList.toggle('on', x === b)); });
 function jsonp(q) { return new Promise((ok, no) => { const cb = 'cb' + Date.now() + Math.floor(Math.random() * 1e4), s = document.createElement('script'); const t = setTimeout(() => { delete window[cb]; s.remove(); no(new Error('timeout')); }, 25000); window[cb] = r => { clearTimeout(t); delete window[cb]; s.remove(); ok(r); }; s.onerror = () => { clearTimeout(t); s.remove(); no(new Error('net')); }; s.src = API + '?' + new URLSearchParams(Object.assign(q, {callback: cb})); document.body.appendChild(s); }); }
 $('#send').onclick = async () => {
-  const ten = $('#ten').value.trim(), truong = $('#truong').value.trim(), can = $('#can').value.trim();
+  const ten = $('#ten').value.trim(), truong = '', can = $('#can').value.trim();
   let sdt = $('#sdt').value.replace(/\D/g, ''); if (sdt.startsWith('84') && sdt.length === 11) sdt = '0' + sdt.slice(2);
   const err = m => { $('#err').textContent = m; };
   if (ten.length < 2) return err('Bố mẹ ghi giúp họ tên con nhé.');
