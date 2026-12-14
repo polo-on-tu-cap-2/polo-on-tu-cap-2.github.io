@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nhận mã ôn từ mới Tiếng Anh cấp 2 - POLO</title>
+<meta name="description" content="Quà tặng miễn phí: trang ôn từ mới Tiếng Anh Global Success lớp 6, 7, 8, 9, Unit 1-6. Điền 1 phút, nhận mã ngay. Trung tâm Ngoại ngữ POLO.">
+<meta property="og:title" content="🎁 Nhận mã ôn từ mới Tiếng Anh lớp 6-9 miễn phí">
+<meta property="og:description" content="Global Success Unit 1-6 · 6 cách luyện · có giọng đọc. Điền 1 phút, nhận mã ngay. Trung tâm Ngoại ngữ POLO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#12205E;--or:#FF6600;--cream:#FBF8F2;--soft:#E9ECF7;--ok:#1E9E5A}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--cream);color:var(--navy)}
+header{background:var(--navy);color:#fff;padding:24px 22px;text-align:center}
+header h1{font-family:Fredoka,sans-serif;font-weight:600;margin:0;font-size:28px;line-height:1.25}
+header h1 span{color:var(--or)}
+header p{margin:8px 0 0;opacity:.85;font-size:15px}
+main{max-width:520px;margin:0 auto;padding:22px 18px 34px}
+.box{background:#fff;border:3px solid var(--soft);border-radius:22px;padding:22px 20px}
+.lead{font-size:16px;line-height:1.5;margin:0 0 16px}
+label{display:block;font-weight:800;margin:14px 0 6px;font-size:16px}
+label small{font-weight:400;opacity:.7}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--soft);border-radius:14px;color:var(--navy);background:#fff}
+input:focus,textarea:focus{outline:none;border-color:var(--or)}
+textarea{min-height:76px;resize:vertical}
+.lops{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lops button{font:inherit;font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;padding:12px 0;border:2px solid var(--soft);border-radius:14px;background:#fff;color:var(--navy);cursor:pointer}
+.lops button.on{background:var(--or);border-color:var(--or);color:#fff}
+.send{margin-top:20px;width:100%;font:inherit;font-weight:800;font-size:19px;padding:15px;border:0;border-radius:16px;background:var(--or);color:#fff;cursor:pointer}
+.send:disabled{opacity:.6}
+.err{color:#D0342C;font-weight:700;margin-top:12px;min-height:1em}
+.note{font-size:14px;opacity:.75;margin-top:12px;line-height:1.45}
+.done{text-align:center}
+.done h2{font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;margin:0 0 6px}
+.code{font-family:Fredoka,sans-serif;font-weight:600;font-size:46px;letter-spacing:2px;color:var(--or);background:#FFF3EA;border:3px dashed var(--or);border-radius:18px;padding:10px 0;margin:14px 0}
+.how{text-align:left;background:var(--soft);border-radius:16px;padding:14px 16px;line-height:1.55;font-size:16px}
+.go{display:block;margin-top:16px;text-decoration:none;font-weight:800;font-size:19px;padding:15px;border-radius:16px;background:var(--navy);color:#fff}
+.help{margin-top:18px;font-size:15px;line-height:1.5}
+.help a{color:var(--or);font-weight:800}
+footer{text-align:center;font-size:14px;opacity:.7;padding:0 20px 30px}
+</style></head><body>
+<header><h1>🎁 Nhận mã <span>ôn từ mới</span><br>Tiếng Anh lớp 6, 7, 8, 9</h1><p>Global Success · Unit 1-6 · Miễn phí · Trung tâm Ngoại ngữ POLO</p></header>
+<main><div class="box" id="box">
+<p class="lead">Bố mẹ điền giúp con 4 ô dưới đây, chừng 1 phút. Điền xong là có mã vào học ngay.</p>
+<label for="ten">Họ tên con</label><input id="ten" autocomplete="off" placeholder="Ví dụ: Nguyễn Minh Anh">
+<label>Con đang học lớp mấy?</label><div class="lops" id="lops"><button data-l="6">6</button><button data-l="7">7</button><button data-l="8">8</button><button data-l="9">9</button></div>
+<label for="truong">Trường của con</label><input id="truong" autocomplete="off" placeholder="Ví dụ: THCS Lê Quý Đôn">
+<label for="sdt">Số điện thoại bố hoặc mẹ</label><input id="sdt" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Ví dụ: 0912 345 678">
+<label for="can">Con cần thầy cô hỗ trợ thêm gì không? <small>(không bắt buộc)</small></label><textarea id="can" placeholder="Ví dụ: con hay quên từ, ngữ pháp chưa chắc, cần ôn thi học kì..."></textarea>
+<button class="send" id="send">Nhận mã cho con</button>
+<div class="err" id="err"></div>
+<div class="note">Số điện thoại chỉ dùng để con đăng nhập (gõ 4 số cuối) và để thầy cô POLO liên hệ khi cần.</div>
+</div></main>
+<footer>Trung tâm Ngoại ngữ POLO · SN 111 Trần Phú · Hotline 0962 472 269</footer>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwGFenUhIJ7zVaUHI482JIO3YLGllA5bBx5zAdQez6YBfBBOyLVJveZqzKT53HHE3rs/exec';
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lop = '';
+document.querySelectorAll('#lops button').forEach(b => b.onclick = () => { lop = b.dataset.l; document.querySelectorAll('#lops button').forEach(x => x.classList.toggle('on', x === b)); });
+function jsonp(q) { return new Promise((ok, no) => { const cb = 'cb' + Date.now() + Math.floor(Math.random() * 1e4), s = document.createElement('script'); const t = setTimeout(() => { delete window[cb]; s.remove(); no(new Error('timeout')); }, 25000); window[cb] = r => { clearTimeout(t); delete window[cb]; s.remove(); ok(r); }; s.onerror = () => { clearTimeout(t); s.remove(); no(new Error('net')); }; s.src = API + '?' + new URLSearchParams(Object.assign(q, {callback: cb})); document.body.appendChild(s); }); }
+$('#send').onclick = async () => {
+  const ten = $('#ten').value.trim(), truong = $('#truong').value.trim(), can = $('#can').value.trim();
+  let sdt = $('#sdt').value.replace(/\D/g, ''); if (sdt.startsWith('84') && sdt.length === 11) sdt = '0' + sdt.slice(2);
+  const err = m => { $('#err').textContent = m; };
+  if (ten.length < 2) return err('Bố mẹ ghi giúp họ tên con nhé.');
+  if (!lop) return err('Bố mẹ chọn lớp của con nhé.');
+  if (!/^0\d{9}$/.test(sdt)) return err('Số điện thoại cần đủ 10 số, ví dụ 0912345678.');
+  err(''); $('#send').disabled = true; $('#send').textContent = 'Đang tạo mã...';
+  try {
+    const r = await jsonp({action: 'dangki', ten, lop, truong, sdt, can});
+    if (!r.ok) { $('#send').disabled = false; $('#send').textContent = 'Nhận mã cho con'; return err(r.ly === 'khoa' ? 'Mã của con đang tạm khoá. Bố mẹ nhắn Zalo 0962 472 269 giúp POLO nhé.' : 'Thông tin chưa đủ, bố mẹ kiểm lại giúp POLO nhé.'); }
+    const l = String(r.lop || lop).split(',')[0], d4 = sdt.slice(-4);
+    try { localStorage.setItem('g8me', JSON.stringify({ma: r.ma, ten: r.ten, sdt: d4, lop: r.lop || lop})); } catch (e) {}
+    $('#box').innerHTML = '<div class="done"><h2>🎉 ' + (r.cu ? 'Con đã có mã rồi!' : 'Mã của con đây!') + '</h2><div>' + esc(r.ten) + ' · Lớp ' + esc(l) + '</div>'
+      + '<div class="code">' + esc(r.ma) + '</div>'
+      + '<div class="how">Mỗi lần vào học, con nhập:<br>• Mã học sinh: <b>' + esc(r.ma) + '</b><br>• 4 số cuối điện thoại bố mẹ: <b>' + esc(d4) + '</b><br><br>Bố mẹ chụp lại màn hình này để con không quên mã nhé.</div>'
+      + '<a class="go" href="../lop' + esc(l) + '/">Vào học Lớp ' + esc(l) + ' ›</a>'
+      + '<div class="help">Con ôn rồi mà còn chỗ vướng, hay cần người kèm trước kì thi, bố mẹ cứ nhắn thầy cô POLO qua Zalo <a href="https://zalo.me/0962472269">0962 472 269</a> nhé.</div></div>';
+    window.scrollTo(0, 0);
+  } catch (e) { $('#send').disabled = false; $('#send').textContent = 'Nhận mã cho con'; err('Mạng đang chậm, bố mẹ bấm lại giúp POLO nhé.'); }
+};
+</script>
+</body></html>
