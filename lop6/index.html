@@ -137,7 +137,9 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('online', () => sendQ());
 function check(ma, sdt) { return new Promise((res, rej) => { const cb = 'cb' + Date.now(), sc = document.createElement('script'); const to = setTimeout(() => { delete window[cb]; sc.remove(); rej('timeout'); }, 15000);
   window[cb] = d => { clearTimeout(to); delete window[cb]; sc.remove(); res(d); }; sc.onerror = () => { clearTimeout(to); delete window[cb]; sc.remove(); rej('net'); };
-  sc.src = API + '?action=check&ma=' + encodeURIComponent(ma) + '&sdt=' + encodeURIComponent(sdt || '') + '&callback=' + cb; document.body.appendChild(sc); }); }
+  sc.src = API + '?action=check&ma=' + encodeURIComponent(ma) + '&sdt=' + encodeURIComponent(sdt || '') + '&lop=' + GRADE + '&callback=' + cb; document.body.appendChild(sc); }); }
+function sauLop(r) { return 'Mã của ' + esc(r.ten || 'con') + ' dành cho Lớp ' + esc(r.lop) + '. <a href="../lop' + esc(r.lop) + '/" style="color:#FF6600;font-weight:800">Bấm vào đây để sang Lớp ' + esc(r.lop) + ' nhé</a>'; }
+function laLop(l) { return !l || String(l).split(',').indexOf(GRADE) >= 0; }
 function showWho() { $('#who').innerHTML = ME ? '👋 ' + esc(ME.ten) + ' <button id="out">Đổi mã</button>' : ''; if (ME) $('#out').onclick = () => { flush('Làm dở.'); ME = null; LS.set('g8me', null); gate(); }; }
 function gate(msg) {
   SES = null; showWho(); document.querySelector('#modes').style.display = 'none'; document.querySelector('#units').style.display = 'none';
@@ -148,14 +150,14 @@ function gate(msg) {
     let ma = inp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^[0-9]+$/.test(ma)) ma = 'POLO' + ma; if (!ma) return;
     const sdt = inp2.value.replace(/[^0-9]/g, '');
     $('#gfb').className = 'fb'; $('#gfb').textContent = 'Đang kiểm tra mã...'; $('#go').disabled = true;
-    try { const r = await check(ma, sdt); if (r.ok) { ME = {ma: r.ma, ten: r.ten, sdt: sdt}; LS.set('g8me', ME); start(); } else { $('#gfb').className = 'fb bad'; $('#gfb').textContent = r.ly === 'khoa' ? 'Mã này đang tạm khoá. Con nhắn cô nhé.' : 'Mã số hoặc 4 số cuối điện thoại chưa đúng, con kiểm tra lại nhé.'; } }
+    try { const r = await check(ma, sdt); if (r.ok) { ME = {ma: r.ma, ten: r.ten, sdt: sdt, lop: r.lop || ''}; LS.set('g8me', ME); start(); } else if (r.ly === 'lop') { ME = {ma: ma, ten: r.ten, sdt: sdt, lop: r.lop}; LS.set('g8me', ME); $('#gfb').className = 'fb bad'; $('#gfb').innerHTML = sauLop(r); } else { $('#gfb').className = 'fb bad'; $('#gfb').textContent = r.ly === 'khoa' ? 'Mã này đang tạm khoá. Con nhắn cô nhé.' : 'Mã số hoặc 4 số cuối điện thoại chưa đúng, con kiểm tra lại nhé.'; } }
     catch (e) { $('#gfb').className = 'fb bad'; $('#gfb').textContent = 'Chưa kết nối được. Con kiểm tra mạng rồi thử lại nhé.'; }
     $('#go').disabled = false;
   };
   $('#go').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') inp2.focus(); }; inp2.onkeydown = e => { if (e.key === 'Enter') go(); }; inp.focus();
 }
-function start() { document.querySelector('#modes').style.display = ''; document.querySelector('#units').style.display = ''; showWho(); render(); sendQ();
-  if (API) check(ME.ma, ME.sdt).then(r => { if (!r.ok) { ME = null; LS.set('g8me', null); gate(r.ly === 'khoa' ? 'Mã này đang tạm khoá. Con nhắn cô nhé.' : ''); } else if (r.ten !== ME.ten) { ME.ten = r.ten; LS.set('g8me', ME); showWho(); } }).catch(() => {}); }
+function start() { if (ME && !laLop(ME.lop)) { gate(sauLop(ME)); return; } document.querySelector('#modes').style.display = ''; document.querySelector('#units').style.display = ''; showWho(); render(); sendQ();
+  if (API) check(ME.ma, ME.sdt).then(r => { if (r.ly === 'lop') { ME.lop = r.lop; ME.ten = r.ten || ME.ten; LS.set('g8me', ME); gate(sauLop(r)); } else if (!r.ok) { ME = null; LS.set('g8me', null); gate(r.ly === 'khoa' ? 'Mã này đang tạm khoá. Con nhắn cô nhé.' : ''); } else if (r.ten !== ME.ten || (r.lop || '') !== (ME.lop || '')) { ME.ten = r.ten; ME.lop = r.lop || ''; LS.set('g8me', ME); showWho(); } }).catch(() => {}); }
 function render() { if (SES) flush('Làm dở.'); stopAll = true; AU.pause(); setTimeout(() => { stopAll = false; newSes(); ({learn, flash, listen, mean, fill, spell})[mode](); }, 30); }
 
 function learn() {
